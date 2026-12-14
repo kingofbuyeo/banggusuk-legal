@@ -1,0 +1,59 @@
+name: 방침 게시
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 게이트가 이 저장소의 유일한 안전장치다. 시험이 먼저 돈다 —
+      # 게이트가 고장 난 채로 구우면 초안이 그대로 공개된다.
+      - name: 게이트 시험
+        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
+
+      - name: 문서 상태
+        run: python3 tools/gate.py
+
+      - name: 굽기
+        run: python3 tools/build.py
+
+      # 구운 결과에 초안 본문이 섞여 들어가지 않았는지 **결과물에서** 확인한다.
+      # 게이트를 믿는 것과 결과를 보는 것은 다른 일이다.
+      - name: 초안 유출 검사
+        run: |
+          if grep -rlE '\{\{|초안|pre-publication' site/ ; then
+            echo "::error::구운 사이트에 초안 표시가 남아 있다 — 게시하지 않는다"
+            exit 1
+          fi
+          echo "구운 사이트에 초안 표시가 없다"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
