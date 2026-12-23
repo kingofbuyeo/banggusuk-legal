@@ -120,7 +120,7 @@ the court determined by the Civil Procedure Act.
 | | |
 |---|---|
 | Operator | Kim Yongchul |
-| Contact | {{contact}} |
+| Contact | privacy@banggusukgames.com |
 
 > **Add the following after business registration.** While the Service is free and earns no
 > revenue there is nothing to write in the business fields, and inventing a number that does

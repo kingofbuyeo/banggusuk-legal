@@ -320,7 +320,7 @@ without delay.
 | | |
 |---|---|
 | Officer | Kim Yongchul |
-| Contact | {{contact}} |
+| Contact | privacy@banggusukgames.com |
 
 To report or seek advice about an infringement of personal information, the following Korean
 bodies may be contacted.

@@ -99,7 +99,7 @@ A user may request the following of the Operator.
    these Terms
 3. **Destruction** of personal location information
 
-Requests are received at {{contact}}, and the Operator acts on them without delay.
+Requests are received at privacy@banggusukgames.com, and the Operator acts on them without delay.
 
 ## Article 8 (Protection of children aged 8 or under and others)
 
@@ -121,7 +121,7 @@ Requests are received at {{contact}}, and the Operator acts on them without dela
 | | |
 |---|---|
 | Officer | Kim Yongchul |
-| Contact | {{contact}} |
+| Contact | privacy@banggusukgames.com |
 
 ## Article 10 (Compensation for damage and dispute mediation)
 
