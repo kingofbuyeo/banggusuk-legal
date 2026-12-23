@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import html
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -61,6 +62,34 @@ def write(rel: str, content: str):
     path = OUT / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
+
+
+ADS_SRC = ROOT / "ads" / "app-ads.txt"
+ADS_PLACEHOLDER = re.compile(r"\{\{|pub-0+\b|pub-XXX", re.I)
+
+
+def copy_app_ads() -> str:
+    """`app-ads.txt` 를 사이트 뿌리로 옮긴다. 없으면 아무 일도 하지 않는다.
+
+    ── 왜 없는 것은 괜찮고 틀린 것은 안 되는가 ────────────────────────
+    `app-ads.txt` 는 **허가 목록**이다. 파일이 없으면 크롤러는 「선언하지 않았다」로
+    읽고 아무것도 막지 않는다. 그런데 파일이 있는데 내 게시자 ID 가 없으면
+    「이 도메인은 그 누구에게도 허가하지 않았다」가 되어 **내 광고가 거부된다.**
+
+    그래서 빈손은 조용히 넘어가고, 자리표시자가 남은 파일은 **크게 실패한다.**
+    게이트가 초안 방침을 막는 것과 같은 이유다 — 반쯤 맞는 것이 없는 것보다 나쁘다.
+    """
+    if not ADS_SRC.is_file():
+        return "app-ads.txt 없음 (AdMob 게시자 ID 미확정 — 선언하지 않은 상태)"
+    text = ADS_SRC.read_text(encoding="utf-8")
+    if ADS_PLACEHOLDER.search(text) or not text.strip():
+        raise SystemExit(
+            "app-ads.txt 에 자리표시자가 남았다. 이대로 올리면 "
+            "「아무에게도 허가하지 않음」이 되어 광고가 거부된다. "
+            "실제 AdMob 게시자 ID(pub-…)를 넣거나 파일을 지워라.")
+    write("app-ads.txt", text)
+    lines = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    return f"app-ads.txt {len(lines)}줄"
 
 
 def main():
@@ -116,8 +145,9 @@ def main():
         "<p class=\"meta\">각 앱의 개인정보처리방침·이용약관을 여기에서 봅니다.</p>",
         "ko", "./"))
     write(".nojekyll", "")
+    ads = copy_app_ads()
 
-    print(f"게시 {published}쪽 · 차단 {blocked}건 → {OUT}")
+    print(f"게시 {published}쪽 · 차단 {blocked}건 · {ads} → {OUT}")
     if blocked:
         print("차단된 문서는 HTML 을 만들지 않았다. `python3 tools/gate.py` 로 이유를 본다.")
     return 0

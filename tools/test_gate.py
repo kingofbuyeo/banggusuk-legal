@@ -110,3 +110,52 @@ class 실제_문서의_현재_상태(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class app_ads_txt_를_어떻게_다루는가(unittest.TestCase):
+    """`app-ads.txt` 는 허가 목록이라 **틀린 것이 없는 것보다 나쁘다.**
+
+    파일이 없으면 크롤러는 「선언하지 않았다」로 읽고 아무것도 막지 않는다.
+    파일이 있는데 내 게시자 ID 가 없으면 「누구에게도 허가하지 않았다」가 되어
+    내 광고가 거부된다. 그래서 빈손은 통과시키고 반쯤 채운 것은 막는다.
+    """
+
+    def setUp(self):
+        import importlib
+        import build
+        self.build = importlib.reload(build)
+        self.tmp = Path(tempfile.mkdtemp())
+        self.build.OUT = self.tmp / "site"
+        self.build.ADS_SRC = self.tmp / "ads" / "app-ads.txt"
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def _put(self, text):
+        self.build.ADS_SRC.parent.mkdir(parents=True, exist_ok=True)
+        self.build.ADS_SRC.write_text(text, encoding="utf-8")
+
+    def test_진짜_게시자_ID_는_그대로_옮겨진다(self):
+        """양성 대조. 이게 안 되면 아래 거절들은 아무것도 증명하지 못한다."""
+        real = "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n"
+        self._put(real)
+        self.assertIn("1줄", self.build.copy_app_ads())
+        self.assertEqual(real, (self.build.OUT / "app-ads.txt").read_text(encoding="utf-8"))
+
+    def test_파일이_없으면_조용히_넘어간다(self):
+        self.assertIn("없음", self.build.copy_app_ads())
+        self.assertFalse((self.build.OUT / "app-ads.txt").exists())
+
+    def test_자리표시자가_남으면_실패한다(self):
+        for bad in ("google.com, {{게시자ID}}, DIRECT, f08c47fec0942fa0\n",
+                    "google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n",
+                    "google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0\n"):
+            with self.subTest(bad=bad.strip()):
+                self._put(bad)
+                with self.assertRaises(SystemExit):
+                    self.build.copy_app_ads()
+                self.assertFalse((self.build.OUT / "app-ads.txt").exists())
+
+    def test_빈_파일도_실패한다(self):
+        """빈 파일은 「아무에게도 허가하지 않음」이다 — 없는 것과 다르다."""
+        self._put("\n  \n")
+        with self.assertRaises(SystemExit):
+            self.build.copy_app_ads()
