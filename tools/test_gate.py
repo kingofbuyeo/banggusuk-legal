@@ -95,23 +95,6 @@ class 빌더가_막힌_문서를_굽지_않는가(unittest.TestCase):
         self.assertFalse((site / "막힌앱/privacy/index.html").exists())
 
 
-class 실제_문서의_현재_상태(unittest.TestCase):
-    def test_지금은_여덟_건이_모두_막혀_있다(self):
-        """확정되면 이 시험이 실패한다 — 그때 숫자가 아니라 이 시험을 지운다.
-
-        지금 상태를 못 박아 두는 이유는, 초안이 조용히 통과하는 변경을 잡기
-        위해서다. 확정은 운영자가 하는 일이고, 그때는 이 시험이 할 일이 끝난다.
-        """
-        apps = gate.scan(ROOT)
-        열린_것 = [f"{a}/{k}.{l}" for a, info in apps.items()
-                   for (k, l), d in info["docs"].items() if not d["blockers"]]
-        self.assertEqual(열린_것, [], f"예상치 못하게 게시 가능해졌다: {열린_것}")
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 class app_ads_txt_를_어떻게_다루는가(unittest.TestCase):
     """`app-ads.txt` 는 허가 목록이라 **틀린 것이 없는 것보다 나쁘다.**
 

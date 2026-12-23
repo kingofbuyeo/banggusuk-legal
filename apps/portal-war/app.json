@@ -2,5 +2,5 @@
   "name": "Portal War on Earth",
   "order": 1,
   "store": {},
-  "note": "원본은 portal_war_server_kotlin/deploy/legal 이었다. 서버 없이도 방침이 살아 있어야 해서 여기로 옮겼다."
+  "note": "privacy 는 서버 없는 현재 앱의 방침이다(v2.0). 서버판 원고는 git 이력과 portal_war_server_kotlin/deploy/legal 에 있다. 서버에 다시 붙이면 방침도 바꿔야 한다."
 }
